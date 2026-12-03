@@ -474,12 +474,6 @@ function macos() {
         sickcodes/docker-osx:sonoma
 }
 
-function zshaddhistory() {
-  if [[ $? -eq 127 ]]; then
-    command_not_found_handler $1
-  fi
-}
-
 function reloadnetwork() {
 doas systemctl restart systemd-resolved.service
 doas systemctl restart systemd-resolved.service
