@@ -58,6 +58,7 @@ window_ignore = [
     ["blueman.*", ""],
     ["pavucontrol.*", ""],
     ["firefox.*", ".*Mozilla Firefox"],
+    ["beeper.*", ""],
 ]
 
 # Maximum number of allowed master windows (0 - 5).
