@@ -216,7 +216,7 @@ proportion_decrease = "Control-Shift-KP_1"
 ################################################################################
 
 # Corner at top left.
-top_left = "window_previous"
+top_left = ""
 
 # Corner at top center.
 top_center = ""
