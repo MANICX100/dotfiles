@@ -11,3 +11,4 @@ Always follow these cross-platform shell command defaults across all sessions an
   - **Linux** (and Windows if `bfs` is on `PATH`): Always use `bfs` instead of `find`.
   - **Windows** (when `bfs` is not on `PATH`): Use `fd` (if on `PATH`) or PowerShell `Get-ChildItem` — never `find`.
 - **JavaScript / TypeScript package manager & runner (Linux & Windows)**: Always use `bun` (and `bunx`, from `PATH`) instead of `npm`, `npx`, `pnpm`, or `pnpx`. Never use `npm` or `pnpm`.
+- **JSON processing (Linux & Windows)**: Always use `sjq` (from `PATH`) instead of `jq`. Never use `jq`.
