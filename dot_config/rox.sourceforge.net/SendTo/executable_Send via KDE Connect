@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+DEVICE_NAME="Xiaomi 18 Pro Max"
+KDECONNECT_CLI="$(command -v kdeconnect-cli)"
+
+if [ -z "$KDECONNECT_CLI" ]; then
+  xmessage "kdeconnect-cli not found. Install 'kdeconnect'." 2>/dev/null || \
+  notify-send "KDE Connect" "kdeconnect-cli not found. Install 'kdeconnect'."
+  exit 1
+fi
+
+status=0
+for item in "$@"; do
+  if [ -e "$item" ]; then
+    if ! "$KDECONNECT_CLI" -n "$DEVICE_NAME" --share "$item"; then
+      status=1
+    fi
+  else
+    notify-send "KDE Connect" "Path does not exist: $item"
+    status=1
+  fi
+done
+
+[ $status -eq 0 ] && notify-send "KDE Connect" "Shared via $DEVICE_NAME" || \
+notify-send "KDE Connect" "One or more items failed to share"
