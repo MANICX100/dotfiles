@@ -18,7 +18,7 @@ key "Super+period" gnome-characters
 key "Ctrl+Super+Enter" /home/dan/yasr.sh
 key "Super+KP_Add" kmag
 
-key "Ctrl+Alt+b" xdg-open about:blank
+key "Ctrl+Alt+b" /bin/sh -c 'exec gtk-launch "$(xdg-settings get default-web-browser)"'
 
 key "Menu" xdg-open https://chat.deepseek.com/
 
