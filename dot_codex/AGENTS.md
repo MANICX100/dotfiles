@@ -12,4 +12,8 @@ Always follow these cross-platform shell command defaults across all sessions an
   - **Windows** (when `bfs` is not on `PATH`): Use `fd` (if on `PATH`) or PowerShell `Get-ChildItem` — never `find`.
 - **JavaScript / TypeScript package manager & runner (Linux & Windows)**: Always use `bun` (and `bunx`, from `PATH`) instead of `npm`, `npx`, `pnpm`, or `pnpx`. Never use `npm` or `pnpm`.
 - **JSON processing (Linux & Windows)**: Always use `sjq` (from `PATH`) instead of `jq`. Never use `jq`.
-- **Archive extraction (Linux & Windows)**: Always use `7z` (from `PATH`) to extract files instead of `unzip` (or PowerShell `Expand-Archive`). Never use `unzip`.
+- **Archive extraction (Linux & Windows, format-dependent — always use the fastest tool on `PATH`)**:
+  - **`.zip`, `.7z`, `.cpio`, `.rpm`**: Always use `7z` (never `unzip` or PowerShell `Expand-Archive`).
+  - **`.bz2`, `.tar.bz2`**: Always use `7z` (for `.tar.bz2`, prefer `7z x -so <file> | tar -xf -` or `7z x -so <file> | 7z x -si -ttar`) instead of `bzip2` / `tar -xjf`.
+  - **`.rar`**: Always use `7zz` / `7z` when RAR support is available (e.g., Windows `7z` or upstream `7zz`); fall back to `unrar` on Linux builds where `7z` lacks the RAR codec.
+  - **`.tar`, `.gz` / `.tar.gz`, `.xz` / `.tar.xz`, `.zst` / `.tar.zst`**: Always use native `tar`, `gzip`, `xz` (with `-T0` for multi-block `.xz`), and `zstd` instead of `7z` (fall back to `7z` on Windows only if the native tool is not on `PATH`).
