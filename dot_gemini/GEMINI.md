@@ -20,3 +20,17 @@ Always follow these cross-platform shell command defaults across all sessions an
 - **Find & replace in files (Linux & Windows)**: Always use `sd` (from `PATH`, `https://github.com/chmln/sd`) instead of `sed` to replace contents in files. Only fall back to `sed` for operations `sd` does not support (e.g., line-range addressing, line deletion/insertion, or multi-command scripts).
 - **AWK text processing (Linux & Windows)**: Always use `mawk` (from `PATH`) instead of `awk` or `gawk`. Never use `awk`.
 - **Git cloning (Linux & Windows)**: Always use `--depth=2` when cloning a Git repository (e.g., `git clone --depth=2 <url>`).
+
+## Performance, Native Code & Build Defaults
+
+Always follow these engineering priorities across all sessions and workspaces:
+
+- **Strict optimization priority**: Always prioritize in order:
+  1. **Performance** (execution speed, latency, throughput)
+  2. **RAM usage** (memory footprint and allocations)
+  3. **Binary size**
+- **Backwards compatibility**: Keep minimum supported OS, runtime, toolchain, and target versions as low as practical for backwards compatibility, as long as doing so does not limit potential performance. Performance always takes precedence if there is a trade-off.
+- **Native code**: Use as much native code as possible, minimizing interpreted, VM, or managed runtime overhead wherever feasible.
+- **Zig programming language**: Always investigate using the Zig programming language for new implementations, performance-critical paths, or native rewrites.
+- **Benchmarking**: Always benchmark every build/change against the previous build to verify performance (as well as RAM usage and binary size).
+- **No performance regressions**: Never accept any performance regressions. Any change that performs worse than the previous build must be optimized or rejected.
