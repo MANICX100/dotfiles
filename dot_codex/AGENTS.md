@@ -21,6 +21,20 @@ Always follow these cross-platform shell command defaults across all sessions an
 - **AWK text processing (Linux & Windows)**: Always use `mawk` (from `PATH`) instead of `awk` or `gawk`. Never use `awk`.
 - **Git cloning (Linux & Windows)**: Always use `--depth=2` when cloning a Git repository (e.g., `git clone --depth=2 <url>`).
 
+## Missing Commands & Package Manager Defaults
+
+Always follow these installation and package manager defaults across all sessions and workspaces:
+
+- **Install & configure missing commands before falling back**: If a command or tool to be used (including the preferred shell defaults above) does not exist on `PATH`, attempt to install and configure it first. Only fall back to alternative commands if installation or configuration fails.
+- **Package manager priority by OS**:
+  - **Windows**: Prioritize `scoop` above all other package managers and installers.
+  - **macOS**: Prioritize `brew` (Homebrew) above all other package managers and installers.
+  - **Linux** (in strict priority order):
+    1. Native distribution package managers (e.g., `dnf` on Fedora, `apt` on Debian/Ubuntu, `paru` on Arch, or the distro's equivalent native package manager).
+    2. `am` (AppImage package manager).
+    3. `flatpak`.
+    4. `snap` — only use `snap` as a last resort if no other source can be found.
+
 ## Performance, Native Code & Build Defaults
 
 Always follow these engineering priorities across all sessions and workspaces:
