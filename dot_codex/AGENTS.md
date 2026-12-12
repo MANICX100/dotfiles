@@ -48,3 +48,12 @@ Always follow these Git and release practices across all sessions and workspaces
 Always follow these chezmoi practices across all sessions and workspaces:
 
 - **Apply & sync chezmoi-managed files**: Whenever editing files managed or synced via `chezmoi`, always sync the edits into the chezmoi source state (run `chezmoi re-add <file>` if edited in place, or edit the source file directly — never run `chezmoi apply` before `chezmoi re-add` on in-place edits), run `chezmoi apply` to apply changes, and commit and push the chezmoi source repository changes to its Git remote (including a tagged release per Git & Release Defaults).
+
+## Packaging, Installation & README Defaults
+
+Always follow these packaging and documentation practices across all sessions and workspaces:
+
+- **Windows projects (Scoop)**: Whenever building a Windows project, always provide a Scoop manifest (`.json`) file and a one-line Scoop install command in `README.md`.
+- **macOS projects (Homebrew)**: Whenever building a macOS project, always provide a Homebrew formula (`.rb`) file and a one-line Homebrew install command in `README.md`.
+- **Linux projects (one-line CLI install)**: Whenever building a Linux project, always provide a one-line CLI install command in `README.md` using `doas`, with `sudo` shown as an alternative.
+- **README badges**: Always add as many relevant badges as appropriate to `README.md` (e.g., release/version, build/CI status, license, platform/OS support, language/toolchain, downloads, etc.).
