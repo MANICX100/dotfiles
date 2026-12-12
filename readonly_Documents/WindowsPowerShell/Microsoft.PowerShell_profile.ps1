@@ -1,4 +1,4 @@
-# --- ANSI Color Helpers ---
+﻿# --- ANSI Color Helpers ---
 function Write-Colored {
     param(
         [string]$Text,
@@ -1059,6 +1059,130 @@ function screenrec { ffmpeg -f dshow -i audio=$args[0] -y -f gdigrab -framerate 
 if (Test-Path (Join-Path $env:USERPROFILE '\scoop\apps\scoop\current\shims\scoop-search.ps1')) {
     Invoke-Expression (&scoop-search --hook)
 }
+
+function Repair-ScoopShimsForPwsh {
+    $shimDir = Join-Path $env:USERPROFILE 'scoop\shims'
+    $scoopPs1 = Join-Path $env:USERPROFILE 'scoop\apps\scoop\current\bin\scoop.ps1'
+    $cmdPath = Join-Path $shimDir 'scoop.cmd'
+    if (Test-Path $cmdPath) {
+        $content = Get-Content $cmdPath -Raw
+        if ($content -notmatch 'use_winps') {
+            $newCmd = @(
+                "@rem $scoopPs1",
+                '@echo off',
+                'if /i "%~1"=="update" goto :use_winps',
+                'if /i "%~1"=="u" goto :use_winps',
+                'if /i "%~1"=="uninstall" goto :use_winps',
+                'if /i "%~1"=="reset" goto :use_winps',
+                'where /q pwsh.exe',
+                'if %errorlevel% equ 0 (',
+                "    pwsh -noprofile -ex unrestricted -file `"$scoopPs1`"  %*",
+                '    exit /b %errorlevel%',
+                ')',
+                ':use_winps',
+                "powershell -noprofile -ex unrestricted -file `"$scoopPs1`"  %*"
+            ) -join "`r`n"
+            [System.IO.File]::WriteAllText($cmdPath, $newCmd, (New-Object System.Text.UTF8Encoding($false)))
+        }
+    }
+    $shPath = Join-Path $shimDir 'scoop'
+    if (Test-Path $shPath) {
+        $content = Get-Content $shPath -Raw
+        if ($content -notmatch 'update\|u\|uninstall\|reset') {
+            $newSh = @(
+                '#!/bin/sh',
+                "# $scoopPs1",
+                'case "$1" in',
+                '    update|u|uninstall|reset)',
+                "        powershell.exe -noprofile -ex unrestricted -file `"$scoopPs1`"  `"`$@`"",
+                '        ;;',
+                '    *)',
+                '        if command -v pwsh.exe > /dev/null 2>&1; then',
+                "            pwsh.exe -noprofile -ex unrestricted -file `"$scoopPs1`"  `"`$@`"",
+                '        else',
+                "            powershell.exe -noprofile -ex unrestricted -file `"$scoopPs1`"  `"`$@`"",
+                '        fi',
+                '        ;;',
+                'esac'
+            ) -join "`n"
+            [System.IO.File]::WriteAllText($shPath, $newSh, (New-Object System.Text.UTF8Encoding($false)))
+        }
+    }
+}
+
+function scoop {
+    if ($args.Count -gt 0 -and $args[0] -eq 'search' -and (Get-Command scoop-search.exe -ErrorAction SilentlyContinue)) {
+        scoop-search.exe @($args | Select-Object -Skip 1)
+        return
+    }
+
+    $subcmd = if ($args.Count -gt 0) { $args[0] } else { '' }
+    $rest = if ($args.Count -gt 1) { @($args | Select-Object -Skip 1) } else { @() }
+    $targetsPwsh = ($subcmd -in @('update', 'u', 'uninstall', 'reset')) -and (
+        $rest | Where-Object { $_ -in @('pwsh', 'main/pwsh', '*', '-a', '--all') }
+    )
+
+    if ($targetsPwsh) {
+        $scoopPs1 = Join-Path $env:USERPROFILE 'scoop\apps\scoop\current\bin\scoop.ps1'
+        $shimExe  = Join-Path $env:USERPROFILE 'scoop\shims\pwsh.exe'
+        $cfgFile  = Join-Path $env:USERPROFILE '.config\scoop\config.json'
+
+        Get-ChildItem -Path $env:TEMP -Filter 'scoop-pwsh-shim-*.old' -ErrorAction SilentlyContinue |
+            Remove-Item -Force -ErrorAction SilentlyContinue
+
+        if (Test-Path $shimExe) {
+            $locked = $false
+            try {
+                $fs = [System.IO.File]::Open($shimExe, 'Open', 'ReadWrite', 'None')
+                $fs.Dispose()
+            } catch {
+                $locked = $true
+            }
+            if ($locked) {
+                $tmpOld = Join-Path $env:TEMP ("scoop-pwsh-shim-{0}-{1}.old" -f $PID, (Get-Random))
+                Move-Item -Path $shimExe -Destination $tmpOld -Force
+                Copy-Item -Path $tmpOld -Destination $shimExe -Force
+            }
+        }
+
+        $hadIgnore = $false
+        $prevIgnore = $null
+        if (Test-Path $cfgFile) {
+            try {
+                $cfg = Get-Content $cfgFile -Raw | ConvertFrom-Json
+                if ($null -ne $cfg.PSObject.Properties['ignore_running_processes']) {
+                    $hadIgnore = $true
+                    $prevIgnore = $cfg.ignore_running_processes
+                }
+            } catch {}
+        }
+
+        $changedIgnore = $false
+        try {
+            if (-not ($hadIgnore -and $prevIgnore -eq $true)) {
+                & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $scoopPs1 config ignore_running_processes true | Out-Null
+                $changedIgnore = $true
+            }
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $scoopPs1 @args
+        } finally {
+            if ($changedIgnore) {
+                if ($hadIgnore) {
+                    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $scoopPs1 config ignore_running_processes $prevIgnore | Out-Null
+                } else {
+                    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $scoopPs1 config rm ignore_running_processes | Out-Null
+                }
+            }
+            Repair-ScoopShimsForPwsh
+        }
+        return
+    }
+
+    scoop.ps1 @args
+    if ($subcmd -in @('update', 'u')) {
+        Repair-ScoopShimsForPwsh
+    }
+}
+
 if (Test-Path (Join-Path $env:USERPROFILE '\scoop\apps\zoxide\current\bin\zoxide.exe')) {
     Invoke-Expression (& { (zoxide init powershell | Out-String) })
 }
