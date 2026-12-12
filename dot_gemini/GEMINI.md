@@ -36,3 +36,15 @@ Always follow these engineering priorities across all sessions and workspaces:
 - **Benchmarking**: Always benchmark every build/change against the previous build to verify performance (as well as RAM usage and binary size).
 - **No performance regressions**: Never accept any performance regressions. Any change that performs worse than the previous build must be optimized or rejected.
 - **No resource leaks**: Always ensure there are no resource leaks (memory, file descriptors, sockets, handles, locks, threads/processes, timers, or other system resources), with deterministic cleanup across both normal and error paths.
+
+## Git & Release Defaults
+
+Always follow these Git and release practices across all sessions and workspaces:
+
+- **Push changes & make a tagged release**: Whenever working inside a Git repository, always commit and push all changes back to the Git remote, create and push a version tag following the repository's tagging convention (e.g., semver `vX.Y.Z`), and publish a tagged release (e.g., via `gh release create` or the repository host's release workflow when applicable).
+
+## Chezmoi Defaults
+
+Always follow these chezmoi practices across all sessions and workspaces:
+
+- **Apply & sync chezmoi-managed files**: Whenever editing files managed or synced via `chezmoi`, always sync the edits into the chezmoi source state (run `chezmoi re-add <file>` if edited in place, or edit the source file directly — never run `chezmoi apply` before `chezmoi re-add` on in-place edits), run `chezmoi apply` to apply changes, and commit and push the chezmoi source repository changes to its Git remote (including a tagged release per Git & Release Defaults).
