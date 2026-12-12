@@ -50,6 +50,7 @@ Always follow these engineering priorities across all sessions and workspaces:
 - **Benchmarking**: Always benchmark every build/change against the previous build to verify performance (as well as RAM usage and binary size).
 - **No performance regressions**: Never accept any performance regressions. Any change that performs worse than the previous build must be optimized or rejected.
 - **No resource leaks**: Always ensure there are no resource leaks (memory, file descriptors, sockets, handles, locks, threads/processes, timers, or other system resources), with deterministic cleanup across both normal and error paths.
+- **Reduce lines of code**: As part of performance optimization, always try to remove unnecessary code and reduce total lines of code compared to the previous build whenever possible, without sacrificing performance or correctness.
 
 ## Git & Release Defaults
 
