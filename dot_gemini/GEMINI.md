@@ -46,7 +46,7 @@ Always follow these engineering priorities across all sessions and workspaces:
 - **Backwards compatibility**: Keep minimum supported OS, runtime, toolchain, and target versions as low as practical for backwards compatibility, as long as doing so does not limit potential performance. Performance always takes precedence if there is a trade-off.
 - **Dependency upgrades & downgrades**: You have explicit permission not just to upgrade dependencies, but also to downgrade dependencies when chasing performance and backwards compatibility.
 - **Native code**: Use as much native code as possible, minimizing interpreted, VM, or managed runtime overhead wherever feasible.
-- **Zig programming language**: Always investigate using the Zig programming language for new implementations, performance-critical paths, or native rewrites.
+- **Tier 1 language evaluation**: Always evaluate Tier 1 languages — **C, C++, Zig, Rust, Go, Ada, Odin, Fortran, Mojo, ISPC, D, and Nim** — for any potential performance improvements (use-case dependent) in new implementations, performance-critical paths, or native rewrites. On **macOS/iOS**, also evaluate **Pascal, Objective-C, and Swift**.
 - **Benchmarking**: Always benchmark every build/change against the previous build to verify performance (as well as RAM usage and binary size).
 - **No performance regressions**: Never accept any performance regressions. Any change that performs worse than the previous build must be optimized or rejected.
 - **No resource leaks**: Always ensure there are no resource leaks (memory, file descriptors, sockets, handles, locks, threads/processes, timers, or other system resources), with deterministic cleanup across both normal and error paths.
