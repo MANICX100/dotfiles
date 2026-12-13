@@ -35,10 +35,21 @@ Use the fastest available implementation within these format rules. Extract untr
 ## Engineering and verification
 
 - Preserve correctness. Optimize speed, latency and throughput first, then RAM and allocations, then binary size. Keep minimum OS, runtime, toolchain and target versions as low as performance permits. Upgrade or downgrade dependencies when justified by performance or compatibility.
-- Prefer native code and minimize runtime overhead. For new implementations, hot paths and native rewrites, evaluate the suitability of C, C++, Zig, Rust, Go, Ada, Odin, Fortran, Mojo, ISPC, D and Nim. Include Pascal, Objective-C and Swift on macOS and iOS.
-- Remove redundant code and reduce line count where practical. Release resources deterministically on success, failure and cancellation. Check memory, handles, descriptors, sockets, locks, timers, threads and child processes.
+- Remove redundant code and reduce line count where practical.
 - Add regression coverage for fixes where feasible. Run focused tests first, then relevant formatting, lint, type, build and integration checks. For configuration changes, validate the rendered result and check that a second apply would make no changes.
-- Benchmark each build and runtime change against the previous build. Capture the baseline before editing. Match hardware, build flags, inputs and workload. Repeat runs and report timing or throughput, peak RAM, binary size and deltas. Investigate noise and optimize or reject regressions. If measurement is blocked, state why and leave the result unverified.
+
+### Native code requirement
+
+- **Use native machine code for all new implementations and rewrites.** Choose an interpreted, VM-based or managed alternative only when repeatable benchmarks demonstrate superior performance over an optimized, functionally equivalent native implementation. Ties, measurement noise and missing evidence favor native code.
+- Compare end-to-end performance on representative workloads and target hardware. Include startup, warm-up and data transfer costs where relevant. Document the native baseline, commands, results and margin of improvement for each exception.
+- For new implementations, hot paths and native rewrites, evaluate C, C++, Zig, Rust, Go, Ada, Odin, Fortran, Mojo, ISPC, D and Nim. Include Pascal, Objective-C and Swift on macOS and iOS.
+
+### Mandatory codebase-wide audits
+
+- **Always audit the entire codebase for resource leaks and performance regressions on every coding task.** Include unchanged modules, shared libraries, background work and interactions between components. Review existing issues before editing and repeat the audit against the final build.
+- **Resource leaks** — Trace ownership from acquisition through deterministic cleanup on success, early return, error, timeout, cancellation and shutdown. Check memory, descriptors, handles, sockets, locks, timers, threads and child processes. Use suitable leak detectors or profilers and repeat operations under load and injected failures. Verify resource counts return to baseline or a documented steady state.
+- **Performance regressions** — Capture the previous build's baseline before editing. Benchmark every build and runtime change using the full benchmark suite and representative end-to-end workloads. Match hardware, build settings and inputs. Repeat measurements and report latency, throughput, peak RAM, allocations, binary size and changes from baseline. Investigate variation and check individual workloads for regressions hidden by averages.
+- **Accept no resource leaks or performance regressions.** Fix or reject offending changes and rerun both audits. Report pre-existing findings separately. Document coverage, tools, results and any untested areas. If verification is blocked, explain why and mark the audit incomplete. Never claim a clean audit without supporting evidence.
 
 ## Git, releases and chezmoi
 
