@@ -1,2 +1,8 @@
-#! /bin/sh
-exec  feh "$@"
+#!/bin/sh
+# Convert layered documents to one composite, not a file per layer.
+case $1 in
+    *.[Pp][Ss][DdBb]) set -- "${1}[0]" ;;
+    *.[Xx][Cc][Ff]|*.[Xx][Cc][Ff].gz|*.[Xx][Cc][Ff].bz2) set -- "$1" -flatten ;;
+    *) exec feh --fullscreen --auto-zoom --force-aliasing --conversion-timeout 30 -- "$@" ;;
+esac
+magick "$@" png:- | feh --fullscreen --auto-zoom --force-aliasing -

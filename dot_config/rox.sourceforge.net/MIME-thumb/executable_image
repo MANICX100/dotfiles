@@ -1,0 +1,7 @@
+#!/bin/sh
+umask 077
+case $1 in
+    *.[Xx][Cc][Ff]|*.[Xx][Cc][Ff].gz|*.[Xx][Cc][Ff].bz2)
+        exec magick "$1" -flatten -thumbnail "${3}x${3}>" "png:$2" ;;
+    *) exec magick "${1}[0]" -auto-orient -thumbnail "${3}x${3}>" "png:$2" ;;
+esac
