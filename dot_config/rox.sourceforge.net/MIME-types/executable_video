@@ -1,2 +1,2 @@
-#! /bin/sh
-exec  mpv --speed=4 "$@"
+#!/bin/sh
+exec mpv --force-window=yes -- "$@"
