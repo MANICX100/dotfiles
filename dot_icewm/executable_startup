@@ -17,3 +17,9 @@ kdeconnect-indicator &
 kdeconnectd &
 /home/dan/AppImages/handy.appimage &
 /usr/local/bin/xdynamicisland &
+
+# Bridge Tailscale's StatusNotifierItem to IceWM's XEmbed tray.
+if (( $+commands[snixembed] && $+commands[tailscale] )); then
+    snixembed --fork
+    tailscale systray &
+fi
