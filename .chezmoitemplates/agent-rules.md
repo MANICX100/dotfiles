@@ -35,8 +35,14 @@ Use the fastest available implementation within these format rules. Extract untr
 ## Engineering and verification
 
 - Preserve correctness. Optimize speed, latency and throughput first, then RAM and allocations, then binary size. Keep minimum OS, runtime, toolchain and target versions as low as performance permits. Upgrade or downgrade dependencies when justified by performance or compatibility.
+- If a requested change requires raising any minimum supported version, explain which minimum would change, the current and proposed versions, and why the increase is necessary. Ask for explicit confirmation and wait for approval before proceeding with that change, even if the increase is indirect.
 - Remove redundant code and reduce line count where practical.
 - Add regression coverage for fixes where feasible. Run focused tests first, then relevant formatting, lint, type, build and integration checks. For configuration changes, validate the rendered result and check that a second apply would make no changes.
+
+### Web development
+
+- Always prefer CSS over JavaScript when CSS can meet the requirements.
+- When browser engines favor different CSS selectors, choose the functionally equivalent selector that benchmarks fastest in Google Chrome on a representative workload. Preserve compatibility with other browser engines wherever possible, using fallbacks when needed.
 
 ### Android development
 
