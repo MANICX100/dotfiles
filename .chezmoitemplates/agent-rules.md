@@ -38,6 +38,11 @@ Use the fastest available implementation within these format rules. Extract untr
 - Remove redundant code and reduce line count where practical.
 - Add regression coverage for fixes where feasible. Run focused tests first, then relevant formatting, lint, type, build and integration checks. For configuration changes, validate the rendered result and check that a second apply would make no changes.
 
+### Android development
+
+- After each successful APK build, install the new APK on every connected, authorized physical device that is online via ADB. Target each device by serial and report any installation failures.
+- Check ADB before testing. Always run device tests on connected physical devices when available. Use an emulator only when no authorized physical device is online via ADB.
+
 ### Native code requirement
 
 - **Use native machine code for all new implementations and rewrites.** Choose an interpreted, VM-based or managed alternative only when repeatable benchmarks demonstrate superior performance over an optimized, functionally equivalent native implementation. Ties, measurement noise and missing evidence favor native code.
