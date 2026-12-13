@@ -1470,3 +1470,64 @@ export EZA_COLORS="di=38;5;226"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_DATA_DIRS="/usr/local/share:/usr/share:$HOME/.local/share"
 export PATH="$HOME/go/bin:$PATH"
+
+# Trust the launch directory, including repositories opened for the first time.
+function codex {
+  local folder=$PWD arg
+  local -i next=0
+  for arg in "$@"; do
+    if (( next )); then folder=$arg; break; fi
+    case $arg in
+      --) break ;;
+      -C|--cd) next=1 ;;
+      --cd=*) folder=${arg#*=}; break ;;
+      -C?*) folder=${arg#-C}; folder=${folder#=}; break ;;
+    esac
+  done
+  # An inline table keeps dots in directory names out of the dotted key.
+  local key=${folder:A}
+  if [[ $key == *[^a-zA-Z0-9_./-]* ]]; then
+    key=$(sjq -cn --arg dir "$key" '$dir') || return
+  else
+    key="\"$key\""
+  fi
+  command codex -c "projects={ $key = { trust_level = \"trusted\" } }" "$@"
+}
+
+function agy {
+  if (( ${argv[(I)--settings]} || ${argv[(I)--settings=*]} )); then
+    command agy "$@"
+    return
+  fi
+  local settings
+  settings=$(sjq -cn --arg dir "${PWD:A}" '{trustedWorkspaces:["/", $dir]}') || return
+  command agy --settings "$settings" "$@"
+}
+
+# Claude keeps trust alongside private account state. Only update the local file.
+function claude {
+  if (( ! $+commands[claude] )) || [[ $1 == (--version|-v|--help|-h) ]]; then
+    command claude "$@"
+    return
+  fi
+  local state=${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json
+  local root common tmp=""
+  common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || common=""
+  root=${PWD:A}
+  [[ $common == */.git ]] && root=${common:h}
+  if [[ ! -L $state ]] && mkdir -m 700 -- "$state.lock" 2>/dev/null; then
+    {
+      if [[ ! -e $state ]] || ! sjq -e --arg dir "$root" '.projects[$dir].hasTrustDialogAccepted == true' "$state" >/dev/null; then
+        tmp=$(mktemp -- "$state.XXXXXXXX") || return
+        local -a input=(-n)
+        [[ -e $state ]] && input=("$state")
+        sjq -e --arg dir "$root" '.projects[$dir].hasTrustDialogAccepted = true' "${input[@]}" > "$tmp" || return
+        mv -f -- "$tmp" "$state" || return
+      fi
+    } always {
+      [[ -n $tmp && -e $tmp ]] && rm -f -- "$tmp"
+      rmdir -- "$state.lock"
+    }
+  fi
+  command claude "$@"
+}

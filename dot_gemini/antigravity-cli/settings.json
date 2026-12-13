@@ -1,4 +1,5 @@
 {
+  "trustedWorkspaces": ["/"],
   "toolPermission": "always-proceed",
   "allowNonWorkspaceAccess": true,
   "agentMode": "accept-edits",
