@@ -20,7 +20,7 @@ key "Super+KP_Add" kmag
 
 key "Ctrl+Alt+b" /bin/sh -c 'exec gtk-launch "$(xdg-settings get default-web-browser)"'
 
-key "Menu" xdg-open https://chat.deepseek.com/
+key "Menu" xdg-open https://chatgpt.com/
 
 key "Ctrl+Alt+t" st
 key "Ctrl+Alt+r" doas systemctl reboot
