@@ -20,7 +20,7 @@ key "Super+KP_Add" kmag
 
 key "Ctrl+Alt+b" /bin/sh -c 'exec gtk-launch "$(xdg-settings get default-web-browser)"'
 
-key "Menu" xdg-open https://chatgpt.com/
+key "Menu" gio open https://chatgpt.com/
 
 key "Ctrl+Alt+t" st
 key "Ctrl+Alt+r" doas systemctl reboot
@@ -32,7 +32,7 @@ key "Ctrl+Alt+s" doas systemctl suspend -i
 key "Ctrl+Alt+L" /home/dan/lock-x11.sh
 key "Super+L" /home/dan/lock-x11.sh
 key "Ctrl+Alt+n" /home/linuxbrew/.linuxbrew/bin/attyx -e nvem /home/dan/OneDrive/notepad.txt
-key "Super+E" xdg-open "/home/dan/Jellyfin Server Media/"
+key "Super+E" gio open "/home/dan/Jellyfin Server Media/"
 
 key "Ctrl+Alt+Shift+E" /home/dan/windows.sh
 key "Ctrl+Alt+i" pavucontrol
