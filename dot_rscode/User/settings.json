@@ -1,4 +1,5 @@
 {
   "chatgpt.openOnStartup": true,
-  "security.workspace.trust.enabled": false
+  "security.workspace.trust.enabled": false,
+  "workbench.startupEditor": "none"
 }

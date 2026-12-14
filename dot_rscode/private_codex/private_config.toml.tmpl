@@ -1,0 +1,4 @@
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+{{/* Keep device-specific UI state and project trust on this machine. */}}
+{{- if stat .chezmoi.targetFile }}{{ regexFind "(?s)\\n\\[(tui|projects[.]).*" (include .chezmoi.targetFile) }}{{ end -}}
