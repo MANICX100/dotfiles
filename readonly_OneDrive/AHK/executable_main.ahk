@@ -75,7 +75,7 @@ global komorebi_is_running := false ; Assume Komorebi is stopped initially
     WinMove A_ScreenWidth - 400, 0, 400, A_ScreenHeight, "A"
 }
 
-AppsKey::Run "https://chat.deepseek.com/"
+AppsKey::Run "https://chatgpt.com/"
 
 Home::Reload()
 
