@@ -74,7 +74,7 @@ Use the fastest available implementation within these format rules. Extract untr
 
 - **Use native machine code for all new implementations and rewrites.** Choose an interpreted, VM-based or managed alternative only when repeatable benchmarks demonstrate superior performance over an optimized, functionally equivalent native implementation. Ties, measurement noise and missing evidence favor native code.
 - Compare end-to-end performance on representative workloads and target hardware. Include startup, warm-up and data transfer costs where relevant. Document the native baseline, commands, results and margin of improvement for each exception.
-- For new implementations, hot paths and native rewrites, use the project brief, target platforms, existing stack and performance goals to shortlist only promising Tier 1 languages. Skip exhaustive reviews. The candidate pool includes C, C++, Zig, Rust, Go, Ada, Odin, Fortran, Mojo, ISPC, D and Nim, plus Pascal, Objective-C and Swift on macOS and iOS.
+- For new implementations, hot paths and native rewrites, use the project brief, target platforms, existing stack and performance goals to shortlist only promising Tier 1 languages. Skip exhaustive reviews. The candidate pool includes C, C++, Zig, Rust, Go, Ada, Odin, Fortran, Mojo, ISPC, D, Nim and Valk, plus Pascal, Objective-C and Swift on macOS and iOS.
 - **Always search the web for each shortlisted language** to identify libraries, tools and techniques that could benefit the project. Prioritize official documentation, maintained repositories and relevant benchmarks. Cite the strongest sources and explain the expected benefit and integration cost. Verify performance claims with project benchmarks before adopting a change.
 
 ### Mandatory codebase-wide audits
