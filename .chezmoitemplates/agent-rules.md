@@ -33,15 +33,27 @@ Give each Windows release and Android API level its own entry. Identify specific
 Resolve commands from PATH. Quote paths and use the active shell's syntax. Use these tools on Linux and Windows. Avoid `grep`, `findstr`, `Select-String`, `find`, `wc`, `unzip` and `Expand-Archive`.
 
 - Elevate only when necessary. Use `doas` on Linux and `gsudo` on Windows. Never run `sudo`.
-- **Always use the fastest correct tool for the workload.** Use Blood whenever it wins. This overrides the tool preferences below. Respect explicit commands, format requirements and prohibitions. Use [Blood benchmarks](https://github.com/anomalyco/blood-benchmarks) to identify candidates. Reuse relevant local results or benchmark conflicting choices on representative inputs when the winner is unclear or the platform, versions or workload change.
-- Verify equivalent output, exit status and side effects before timing. Compare repeated, interleaved end-to-end runs including startup and I/O. Use disposable copies for edits. Keep the existing choice when results are inconclusive.
-- Search text with `bgrep` at default concurrency. Benchmark forced single-threaded searches separately. Locate files with `bfd` when its hidden-file, ignore, link and case settings match the request. Use `bfs` for traversal expressions. Windows fallbacks are `fd`, then `Get-ChildItem`.
-- Count lines, words and characters with `bwc -lwm`. Fall back to `wc2 -lwm` or on Windows `Measure-Object -Line -Word -Character`.
-- Use `bun` and `bunx` for JavaScript and TypeScript. Never run `npm`, `npx`, `pnpm` or `pnpx`.
-- Use `bjq` for JSON lookups, array queries, grouping and compact output. For NDJSON, compare `bjq` and `sjq` with the actual filter, input size and CPU settings. In local tests on 100,000 records, `sjq` won extraction and filtering at default affinity and `bjq` won both when pinned to one core. Never run `jq`, `awk` or `gawk`.
-- Use `bawk` for bulk field processing and aggregation, `mawk` for tiny inputs or unsupported features. Use `blood-sd` for streamed replacements and large file edits, `sd` for small in-place edits and `bsed` for ranges. Reserve `sed` for unsupported operations.
-- Use `bsort` for C-locale sorting, `bdiff` for unified diffs, `bdu` for disk usage and `bhash` for non-security checksums when equivalent. Keep trusted verification tools for security-sensitive checks.
+- **Always use the fastest correct tool for the workload.** Use the measured choices below directly, including Blood wherever it won. Respect explicit commands, prohibitions and required behavior. Keep the existing choice for inconclusive results.
+- For a new workload or a material change in tool version, platform or inputs, compare plausible alternatives using [Blood benchmarks](https://github.com/anomalyco/blood-benchmarks) as a starting point. Verify output, exit status and side effects first. Time repeated, interleaved runs including startup and I/O. Use disposable copies for edits. Adopt the fastest verified result.
+- Use `bun` and `bunx` for JavaScript and TypeScript. Never run `npm`, `npx`, `pnpm`, `pnpx`, `jq`, `awk` or `gawk`.
 - Clone with `git clone --depth=2`. Deepen the clone only if the task needs more history.
+
+Local Linux x86-64 comparisons used 16–30 timed runs per tool. Use the tested sizes as guides. Times are medians under varying system load.
+
+| Task | Always use for matching workloads | Local evidence and exceptions |
+|---|---|---|
+| Text search | `bgrep` at default concurrency and for source searches | On a 50 MB log, `bgrep` took 4.2 ms versus 8.8 ms for `rg`. When explicitly limited to one worker, use `rg -j1` for logs and file-tree counts. It took 35 ms versus 69 ms for the log regex. |
+| File discovery | `bfd` with matching case, hidden-file, ignore and link options | It beat `bfs` on extension searches across 100 and 10,000 files and on filename searches across 10,000. Use `bfs` for traversal expressions. Windows fallbacks are `fd`, then `Get-ChildItem`. |
+| Lines, words and characters | `bwc -lwm` | On the 50 MB log it took 3.7 ms versus 61.6 ms for `wc2 -lwm`. Use `wc2 -lwm` when its exact stdin spacing is required. Windows fallback is `Measure-Object -Line -Word -Character`. |
+| JSON | `bjq` for lookups, arrays, compact output and grouping | Grouping 100,000 objects took 17 ms versus 230 ms for `sjq`. |
+| NDJSON | `sjq` for extraction and filtering on files like the 100,000-record sample at default CPU affinity. Use `bjq` for piped or single-core input and for extraction at 1,000 and 200,000 records. | At 100,000 records, field extraction favored `sjq` from a file (20.6 vs 22.5 ms) and `bjq` through a pipe (20.2 vs 24.0 ms). Repeats were inconclusive at 10,000 and 50,000. |
+| AWK | `bawk` for bulk extraction, filtering and aggregation | Summing 500,000 TSV rows took 25 ms versus 53 ms for `mawk`. Retain `mawk` for tiny inputs where no winner emerged. |
+| Stream editing | `blood-sd` for replacements and `bsed` for line ranges | Literal replacement took 16 ms versus 195 ms for `sd`. Range selection took 3.5 ms versus 20.4 ms for `sed`. Reserve `sed` for unsupported operations. |
+| In-place replacements | `sd` for small files and `blood-sd` for large files | `sd` won through 5 MB. At 10 MB retain `sd` because the result was inconclusive. `blood-sd` won at 25 and 50 MB. |
+| C-locale sorting | `sort` for small inputs and `bsort` for large inputs | `sort` won at 2 and 100 rows. At 1,000 rows `bsort` won numeric sorts and remains the default for inconclusive lexical sorts. At 10,000 rows `bsort` won both. |
+| Unified diffs | `diff -u` for small files and `bdiff -u` for larger files | `diff` won at 2 and 100 lines. `bdiff` won at 1,000, 10,000 and 50,000 lines. |
+| Disk usage | `du -sk` for small directories and `bdu -sk` for large trees | `du` won at 100 files. At 10,000 files `bdu` took 2.2 ms versus 9.1 ms. |
+| Non-security SHA-256 checksums | `bhash --sha256` | It beat `sha256sum` on both tiny and 50 MB files. Keep trusted verification tools for security-sensitive checks. |
 
 If a required command is missing, first try to install and configure it from a trusted source. Recheck PATH and verify the command works before use. Use an allowed fallback only if setup fails. Avoid unrelated system upgrades.
 
