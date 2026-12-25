@@ -33,11 +33,14 @@ Give each Windows release and Android API level its own entry. Identify specific
 Resolve commands from PATH. Quote paths and use the active shell's syntax. Use these tools on Linux and Windows. Avoid `grep`, `findstr`, `Select-String`, `find`, `wc`, `unzip` and `Expand-Archive`.
 
 - Elevate only when necessary. Use `doas` on Linux and `gsudo` on Windows. Never run `sudo`.
-- Search text with `rg`. Locate files with `bfs`. Windows fallback order is `fd`, then `Get-ChildItem`.
-- Count lines, words and characters with [wc2](https://github.com/robertdavidgraham/wc2) using `wc2 -lwm`. Windows fallback is `Measure-Object -Line -Word -Character`.
+- **Always use the fastest correct tool for the workload.** Use Blood whenever it wins. This overrides the tool preferences below. Respect explicit commands, format requirements and prohibitions. Use [Blood benchmarks](https://github.com/anomalyco/blood-benchmarks) to identify candidates. Reuse relevant local results or benchmark conflicting choices on representative inputs when the winner is unclear or the platform, versions or workload change.
+- Verify equivalent output, exit status and side effects before timing. Compare repeated, interleaved end-to-end runs including startup and I/O. Use disposable copies for edits. Keep the existing choice when results are inconclusive.
+- Search text with `bgrep` at default concurrency. Benchmark forced single-threaded searches separately. Locate files with `bfd` when its hidden-file, ignore, link and case settings match the request. Use `bfs` for traversal expressions. Windows fallbacks are `fd`, then `Get-ChildItem`.
+- Count lines, words and characters with `bwc -lwm`. Fall back to `wc2 -lwm` or on Windows `Measure-Object -Line -Word -Character`.
 - Use `bun` and `bunx` for JavaScript and TypeScript. Never run `npm`, `npx`, `pnpm` or `pnpx`.
-- Use `sjq` for JSON and `mawk` for AWK. Never run `jq`, `awk` or `gawk`.
-- Use [sd](https://github.com/chmln/sd) for replacements. Reserve `sed` for unsupported operations such as range addressing.
+- Use `bjq` for JSON lookups, array queries, grouping and compact output. For NDJSON, compare `bjq` and `sjq` with the actual filter, input size and CPU settings. In local tests on 100,000 records, `sjq` won extraction and filtering at default affinity and `bjq` won both when pinned to one core. Never run `jq`, `awk` or `gawk`.
+- Use `bawk` for bulk field processing and aggregation, `mawk` for tiny inputs or unsupported features. Use `blood-sd` for streamed replacements and large file edits, `sd` for small in-place edits and `bsed` for ranges. Reserve `sed` for unsupported operations.
+- Use `bsort` for C-locale sorting, `bdiff` for unified diffs, `bdu` for disk usage and `bhash` for non-security checksums when equivalent. Keep trusted verification tools for security-sensitive checks.
 - Clone with `git clone --depth=2`. Deepen the clone only if the task needs more history.
 
 If a required command is missing, first try to install and configure it from a trusted source. Recheck PATH and verify the command works before use. Use an allowed fallback only if setup fails. Avoid unrelated system upgrades.
@@ -74,7 +77,7 @@ Use the fastest available implementation within these format rules. Extract untr
 
 - **Use native machine code for all new implementations and rewrites.** Choose an interpreted, VM-based or managed alternative only when repeatable benchmarks demonstrate superior performance over an optimized, functionally equivalent native implementation. Ties, measurement noise and missing evidence favor native code.
 - Compare end-to-end performance on representative workloads and target hardware. Include startup, warm-up and data transfer costs where relevant. Document the native baseline, commands, results and margin of improvement for each exception.
-- For new implementations, hot paths and native rewrites, use the project brief, target platforms, existing stack and performance goals to shortlist only promising Tier 1 languages. Skip exhaustive reviews. The candidate pool includes C, C++, Zig, Rust, Go, Ada, Odin, Fortran, Mojo, ISPC, D, Nim and Valk, plus Pascal, Objective-C and Swift on macOS and iOS.
+- For new implementations, hot paths and native rewrites, shortlist promising Tier 1 languages based on the project brief, target platforms, existing stack and performance goals. Tier 1 includes Blood, Valk, C, C++, Zig, Rust, Go, Ada, Odin, Fortran, Mojo, ISPC, D and Nim, plus Pascal, Objective-C and Swift on macOS and iOS. Skip exhaustive reviews. Choose the fastest correct implementation on representative benchmarks, including Blood whenever it wins.
 - **Always search the web for each shortlisted language** to identify libraries, tools and techniques that could benefit the project. Prioritize official documentation, maintained repositories and relevant benchmarks. Cite the strongest sources and explain the expected benefit and integration cost. Verify performance claims with project benchmarks before adopting a change.
 
 ### Mandatory codebase-wide audits
