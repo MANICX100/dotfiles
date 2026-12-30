@@ -1,10 +1,11 @@
 {
-  "effortLevel": "high",
   "permissions": {
     "defaultMode": "bypassPermissions"
   },
-  "skipDangerousModePermissionPrompt": true,
   "sandbox": {
     "enabled": false
-  }
+  },
+  "effortLevel": "high",
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "auto"
 }
