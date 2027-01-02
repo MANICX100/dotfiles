@@ -99,6 +99,22 @@ Use these unbenchmarked defaults until a fair local benchmark finds a faster cor
 - For new implementations, hot paths and native rewrites, shortlist promising Tier 1 languages based on the project brief, target platforms, existing stack and performance goals. Tier 1 includes Blood, Valk, C, C++, Zig, Rust, Go, Ada, Odin, Fortran, Mojo, ISPC, D and Nim, plus Pascal, Objective-C and Swift on macOS and iOS. Skip exhaustive reviews. Choose the fastest correct implementation on representative benchmarks, with no language favored in advance. Compare optimized release builds using the same algorithm where possible.
 - **Always search the web for each shortlisted language** to identify libraries, tools and techniques that could benefit the project. Prioritize official documentation, maintained repositories and relevant benchmarks. Cite the strongest sources and explain the expected benefit and integration cost. Verify performance claims with project benchmarks before adopting a change.
 
+#### Tier 1 starting points
+
+Use this table to build the shortlist, then let project benchmarks decide. It comes from single-threaded tests on 2027-01-02 on an i9-14900KS running Linux, with matching algorithms, verified identical output and 15–59 timed runs. Times are medians.
+
+| Work | Shortlist first | Local evidence |
+|---|---|---|
+| Data-parallel SIMD kernels | C, C++, ISPC, Zig, Rust, Blood, Valk, Odin, Nim with Clang | All took 17–19 ms, as did D. Fortran took 21 ms, Mojo 24 ms, Ada 50 ms and Go 125 ms. |
+| Dense numerical loops | Zig, Blood, C with GCC, Ada, Fortran | These took 46–51 ms. ISPC, Mojo, Valk, Rust, Odin, Nim and Clang C and C++ took 53–56 ms, GCC C++ 59 ms, D 69 ms and Go 107 ms. |
+| Byte parsing and hash tables | Any except Mojo. Choose by libraries and platform support. | All took 92–105 ms except Mojo at 154 ms. |
+| Allocation-heavy work | Any language with an arena. Valk, Nim or Zig when using the default allocator. | A C arena took 6 ms. Default allocators took 16 ms in Valk, 28 ms in Nim, 62 ms in Zig and 66–140 ms elsewhere. |
+| Short-lived command-line tools | C, Blood, Nim, Zig, Odin | Startup took 0.9–1.1 ms, versus 1.2 ms for Valk and Rust, 2.1 ms for Go and 14 ms for Mojo. Differences under 0.3 ms are within noise. |
+
+- **Tune before rejecting a language.** Explicit vectors took Zig's matrix loop from 89 ms to 46 ms, and small rewrites took Blood's and ISPC's SIMD kernels from 58 and 35 ms to 18 ms. Technique mattered more than language in most tests.
+- Treat gaps under 10% as ties and choose by libraries, platform support, safety and toolchain maturity.
+- Networking, multithreading, GPU work, Windows, Android and Apple platforms are untested. Shortlist for them from the project brief.
+
 ### Mandatory codebase-wide audits
 
 - **Always audit the entire codebase for resource leaks and performance regressions on every coding task.** Include unchanged modules, shared libraries, background work and interactions between components. Review existing issues before editing and repeat the audit against the final build.
